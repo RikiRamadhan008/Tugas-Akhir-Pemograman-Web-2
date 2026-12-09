@@ -1,4 +1,8 @@
-USE `db_mylaundry`;
+CREATE DATABASE IF NOT EXISTS `laundry_db`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `laundry_db`;
 
 CREATE TABLE IF NOT EXISTS `users` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -10,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_username` (`username`)
-)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `pelanggan` (
   `id_pelanggan` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -24,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `pelanggan` (
   UNIQUE KEY `uq_pelanggan_kode` (`kode_pelanggan`),
   KEY `idx_pelanggan_nama` (`nama_pelanggan`),
   KEY `idx_pelanggan_no_hp` (`no_hp`)
-) 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `transaksi` (
   `id_transaksi` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -54,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
     FOREIGN KEY (`id_user`) REFERENCES `users` (`id`)
     ON UPDATE CASCADE
     ON DELETE SET NULL
-) 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `pembayaran` (
   `id_pembayaran` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -77,7 +81,7 @@ CREATE TABLE IF NOT EXISTS `pembayaran` (
     FOREIGN KEY (`id_user`) REFERENCES `users` (`id`)
     ON UPDATE CASCADE
     ON DELETE SET NULL
-) 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `users` (`nama_lengkap`, `username`, `password`, `role`) VALUES
   ('Administrator', 'admin', '$2y$12$QdxQvw5f4gE7JbJ8nwMLZejj.weuFRkVn7Hnlna9lmo9vKLb0vO5y', 'admin'),
