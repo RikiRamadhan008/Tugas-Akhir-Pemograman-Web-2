@@ -1,6 +1,10 @@
-# MyLaundry Management System
+# MyLaundry — Sistem Manajemen Laundry (Web)
 
+Identitas Mahasiswa
 
+- **Nama** : Riki Ramadhan
+- **NIM** : 231011400777
+- **Proyek** : Aplikasi MyLaundry-Web
 
 ---
 
