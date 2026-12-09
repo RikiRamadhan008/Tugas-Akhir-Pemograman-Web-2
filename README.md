@@ -10,31 +10,35 @@ Identitas Mahasiswa
 
 ## Fitur Utama
 
-- **Autentikasi & Role** (tanpa setup, akun dibuat otomatis saat login pertama):
-  - `admin` / `admin123` — role **admin**, akses penuh ke semua fitur.
-  - `kasir` / `kasir123` — role **kasir**, akses operasional (Dashboard, Pelanggan tanpa hapus, Transaksi, Pembayaran), tidak dapat membuka Laporan dan tidak dapat menghapus pelanggan (dibatasi di menu, tombol, dan sisi server).
-  - Login menggunakan `password_hash()` dan `password_verify()`, regenerasi session ID, CSRF protection, serta proteksi seluruh halaman.
-  - Segera ganti password bawaan pada lingkungan produksi.
-- **Tema Gelap Konsisten**:
-  - Seragam di seluruh halaman (login, dashboard, pelanggan, transaksi, pembayaran, laporan), sementara mode cetak (`@media print`) otomatis menggunakan latar putih agar rapi dan hemat tinta.
-- **Dashboard Dinamis**:
-  - 5 kartu statistik real-time (Total Pelanggan, Total Transaksi, Total Pendapatan, Sedang Diproses, Laundry Selesai).
-  - Grafik Transaksi Bulanan & Grafik Pendapatan Bulanan (Chart.js) dengan filter tahun.
-  - Tabel transaksi terbaru dengan badge warna status laundry dan status pembayaran.
-- **Data Pelanggan (CRUD)**:
-  - Kode pelanggan otomatis (`PLG-0001`), tambah, edit, hapus dengan modal konfirmasi (khusus admin), pencarian, dan reset form.
-- **Transaksi Laundry**:
-  - Kode transaksi otomatis & unik (`TRX-YYYYMMDD-0001`).
-  - Pilihan layanan (*Cuci Kering, Cuci Setrika, Setrika, Bed Cover, Express*).
-  - Total harga otomatis (`Berat × Harga per Kg`) di client & server.
-  - Status laundry (*Proses, Dicuci, Siap Diambil, Selesai*) dengan penguncian nominal untuk transaksi yang sudah lunas.
-- **Pembayaran**:
-  - Kembalian otomatis (`Uang Pembayaran − Total Tagihan`) dan validasi pembayaran kurang.
-  - Maksimal 1 pembayaran per transaksi (`FOR UPDATE` + `UNIQUE KEY`).
-  - Riwayat pembayaran, status *Lunas / Belum Lunas*, dan cetak struk.
-- **Laporan & Cetak (Khusus Admin)**:
-  - **Laporan Transaksi** (filter rentang tanggal, jenis laundry, status) + cetak.
-  - **Laporan Bulanan** (filter bulan & tahun, rekap transaksi, pelanggan unik, pendapatan, selesai, dalam proses) + cetak.
+### 1. Login & Autentikasi
+- Login menggunakan username & password dengan Laravel Bcrypt hashing dan proteksi CSRF.
+- Opsi tampilkan/sembunyikan password, validasi input, dan konfirmasi logout.
+- Proteksi halaman dengan middleware `auth` dan pembatasan hak akses menggunakan middleware `role:admin`.
+
+### 2. Dashboard
+- Ringkasan data aktual dari MySQL: Total Pelanggan, Total Transaksi, Total Pendapatan, Sedang Diproses (`Proses`/`Dicuci`/`Disetrika`), Selesai, dan Sudah Diambil.
+- Daftar tarif layanan aktif, tombol Akses Cepat, dan tabel Transaksi Terbaru.
+
+### 3. Data Pelanggan (CRUD)
+- ID otomatis (`PLG-001`, `PLG-002`, ...), tambah, edit, detail + riwayat transaksi, hapus (khusus Admin; dicegah jika masih memiliki transaksi).
+- Pencarian real-time & server-side, sorting kolom, serta tombol Chat WhatsApp (`wa.me`).
+
+### 4. Master Layanan (CRUD)
+- ID otomatis (`LYN-001`, `LYN-002`, ...), manajemen nama layanan, harga/Kg, estimasi pengerjaan (hari), deskripsi, dan status aktif/nonaktif (dikelola Admin; Kasir melihat daftar tarif secara read-only).
+
+### 5. Transaksi Laundry & Status
+- ID otomatis (`TRX-YYYYMMDD-001`), pilih pelanggan & layanan (harga default dan perkiraan tanggal selesai otomatis terisi).
+- Perhitungan total harga otomatis di browser dan **dihitung ulang di backend Laravel** (`berat × harga_per_kg`).
+- 5 status laundry (`Proses`, `Dicuci`, `Disetrika`, `Selesai`, `Sudah Diambil`) dengan pewarnaan baris, ubah status langsung, filter status, pencarian, cetak nota, serta kirim nota/notifikasi via WhatsApp (`wa.me`).
+
+### 6. Pembayaran & Cetak Struk
+- ID otomatis (`PAY-YYYYMMDD-001`), memilih transaksi belum bayar dengan auto-fill detail tagihan.
+- Perhitungan kembalian real-time, validasi uang tidak boleh kurang dari tagihan, pencegahan bayar ganda menggunakan `DB::transaction`, dan pembaruan status transaksi otomatis ke `Selesai`.
+- Riwayat pembayaran dan cetak struk thermal.
+
+### 7. Laporan & Export PDF (Khusus Admin)
+- 4 jenis laporan: Laporan Semua Transaksi (filter tanggal & status), Laporan Pendapatan per Bulan (filter bulan & tahun), Laporan Pembayaran (filter tanggal), dan Laporan Data Pelanggan.
+- Preview tabel langsung, Cetak Laporan (`@media print`), dan **Export PDF** menggunakan DomPDF.
 
 ---
 
@@ -124,22 +128,97 @@ MyLaundry-Web/
 
 ---
 
-## Panduan Deploy ke cPanel
+## Entity Relationship Diagram (ERD)
 
-1. Kompres seluruh file proyek menjadi `.zip`, lalu unggah dan ekstrak ke `public_html/` (atau subdomain pilihan Anda) melalui **File Manager**.
-2. Buat database MySQL dan user database melalui menu **MySQL Databases** di cPanel, lalu berikan **ALL PRIVILEGES** ke user tersebut.
-3. Buka **phpMyAdmin**, pilih database yang baru dibuat, lalu impor tabel dari `database/db_mylaundry.sql` (hapus baris `CREATE DATABASE` dan `USE` jika nama database di cPanel menggunakan prefix akun).
-4. Sesuaikan `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASS` pada `config/database.php`.
-5. Kunjungi domain Anda dan login dengan akun bawaan (`admin` / `admin123`, `kasir` / `kasir123`), lalu segera ganti password.
+```mermaid
+erDiagram
+    USER {
+        int id PK
+        varchar username UK
+        varchar password
+        varchar nama_lengkap
+        enum role
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PELANGGAN {
+        varchar id_pelanggan PK
+        varchar nama
+        varchar no_hp
+        text alamat
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    LAYANAN {
+        varchar id_layanan PK
+        varchar nama_layanan UK
+        decimal harga_per_kg
+        tinyint estimasi_hari
+        text deskripsi
+        boolean aktif
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    TRANSAKSI {
+        varchar id_transaksi PK
+        varchar id_pelanggan FK
+        varchar id_layanan FK
+        varchar jenis_laundry
+        decimal berat
+        decimal harga_per_kg
+        decimal total_harga
+        date tgl_masuk
+        date tgl_selesai
+        enum status
+        text catatan
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PEMBAYARAN {
+        varchar id_pembayaran PK
+        varchar id_transaksi FK "UK"
+        decimal total_bayar
+        decimal uang_bayar
+        decimal kembalian
+        timestamp tgl_bayar
+        enum status_bayar
+        timestamp updated_at
+    }
+
+    PELANGGAN ||--o{ TRANSAKSI : "melakukan"
+    LAYANAN |o--o{ TRANSAKSI : "digunakan pada"
+    TRANSAKSI ||--o| PEMBAYARAN : "memiliki"
+```
+## Database Schema
+
+```text
+user        → id, username, password (Bcrypt), nama_lengkap, role
+pelanggan   → id_pelanggan (PLG-001), nama, no_hp, alamat
+layanan     → id_layanan (LYN-001), nama_layanan, harga_per_kg, estimasi_hari, deskripsi, aktif
+transaksi   → id_transaksi (TRX-YYYYMMDD-001), id_pelanggan (FK), id_layanan (FK),
+              jenis_laundry, berat, harga_per_kg, total_harga,
+              tgl_masuk, tgl_selesai, status, catatan
+pembayaran  → id_pembayaran (PAY-YYYYMMDD-001), id_transaksi (FK, UNIQUE),
+              total_bayar, uang_bayar, kembalian, tgl_bayar, status_bayar
+
+
+```
+## Akun Login & Hak Akses
+
+| Username | Password | Role | Hak Akses |
+|---|---|---|---|
+| `admin` | `admin123` | Admin | Akses penuh: Dashboard, Pelanggan (CRUD + Hapus), Master Layanan (CRUD), Transaksi (CRUD + Hapus), Pembayaran & Struk, Laporan & Export PDF |
+| `kasir` | `kasir123` | Kasir | Operasional harian: Dashboard, Pelanggan (Lihat/Tambah/Edit), Daftar Layanan (Read-only), Transaksi (Lihat/Tambah/Edit/Ubah Status/Nota), Pembayaran & Struk |
 
 ---
 
-## Keamanan yang Diterapkan
+## Author
 
-- **PDO Prepared Statements** (`ATTR_EMULATE_PREPARES => false`) untuk mencegah SQL Injection.
-- **CSRF Token Validation** pada seluruh form `POST` termasuk login, CRUD, dan logout.
-- **XSS Prevention** dengan sanitasi output `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`.
-- **Password Hashing** menggunakan `password_hash()` dan `password_verify()`.
-- **Role-Based Access Control** (`requireRole(['admin'])` dan pengecekan `isAdmin()` di sisi UI & server).
-- **Session Hardening** (`HttpOnly`, `SameSite=Lax`, `use_strict_mode=1`, `session_regenerate_id(true)` saat login).
-- **Relasi Database Strict** dengan `FOREIGN KEY`, `ON DELETE RESTRICT`, dan `UNIQUE KEY` pada `pembayaran.id_transaksi`.
+Riki Ramadhan 
+(MyLaundry Web — 2026)
+=======
+
