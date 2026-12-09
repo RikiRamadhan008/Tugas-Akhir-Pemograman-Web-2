@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS `laundry_db`
+CREATE DATABASE IF NOT EXISTS `db_mylaundry`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `laundry_db`;
+USE `mylaundry`;
 
 CREATE TABLE IF NOT EXISTS `users` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
