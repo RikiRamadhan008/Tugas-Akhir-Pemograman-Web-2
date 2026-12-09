@@ -1,6 +1,6 @@
 # MyLaundry Management System
 
-Aplikasi web manajemen operasional usaha laundry berbasis **PHP Native 8+**, **MySQL (PDO)**, **Bootstrap 5**, **Chart.js**, **HTML5**, **CSS3**, dan **JavaScript**. Dirancang dengan konsep modular (non-MVC), tema gelap yang konsisten, responsif, aman, serta siap dijalankan pada **XAMPP** maupun hosting **cPanel**.
+
 
 ---
 
